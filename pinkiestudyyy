@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PinkieStudy</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Caveat&display=swap');
+
+  body, html {
+    margin:0; padding:0;
+    height:100%;
+    font-family: 'Caveat', cursive;
+    background: linear-gradient(to bottom, #ffe6f0, #e0f7fa);
+    overflow:hidden;
+  }
+
+  /* Kayan yıldızlar */
+  .star {
+    position:absolute;
+    width:5px; height:5px;
+    background:white;
+    border-radius:50%;
+    animation: twinkle 5s infinite;
+  }
+  @keyframes twinkle {
+    0%,100%{opacity:0.3;}
+    50%{opacity:1;}
+  }
+
+  /* Giriş ekranı */
+  #loginScreen {
+    position:absolute; top:0; left:0;
+    width:100%; height:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background: rgba(255, 230, 240, 0.8);
+  }
+  #loginScreen h1 { font-size:3em; color:#ff66b2; margin-bottom:20px; }
+
+  .avatarSelect img {
+    width:80px; margin:10px; border:3px solid transparent; border-radius:50%;
+    cursor:pointer;
+    transition: border 0.3s;
+  }
+  .avatarSelect img.selected { border:3px solid #ff66b2; }
+
+  #userName { padding:10px; font-size:1.2em; margin-bottom:20px; border-radius:8px; border:1px solid #ccc; }
+
+  #startBtn {
+    padding:10px 20px; font-size:1.5em; border:none; border-radius:10px;
+    background:#ff99cc; color:white; cursor:pointer; transition:0.3s;
+  }
+  #startBtn:hover { background:#ff66b2; }
+
+  /* Oda ekranı */
+  #studyRoom { display:none; position:relative; width:100%; height:100%; }
+  #studyRoom video { position:absolute; bottom:50px; left:50%; transform:translateX(-50%); width:400px; border-radius:15px; box-shadow:0 5px 15px rgba(0,0,0,0.2); }
+
+  /* Timer */
+  #timerFrame {
+    position:absolute; top:20px; right:20px;
+    width:150px; height:50px;
+    background:url('https://i.imgur.com/yXhJ1dL.png') no-repeat center/cover; /* Hello Kitty frame placeholder */
+    display:flex; align-items:center; justify-content:center;
+    color:#ff3399; font-size:1.2em;
+  }
+
+  /* Günlük seri */
+  #dailyStreak {
+    position:absolute; top:20px; left:20px;
+    background:rgba(255,255,255,0.7); padding:8px 12px; border-radius:12px;
+    font-size:1.2em; color:#ff66b2;
+  }
+</style>
+</head>
+<body>
+
+<!-- Giriş Ekranı -->
+<div id="loginScreen">
+  <h1>PinkieStudy</h1>
+  <div class="avatarSelect">
+    <img src="https://i.imgur.com/6tHOKZG.png" alt="Avatar 1" onclick="selectAvatar(this)">
+    <img src="https://i.imgur.com/7yq9xkU.png" alt="Avatar 2" onclick="selectAvatar(this)">
+  </div>
+  <input type="text" id="userName" placeholder="İsminizi girin">
+  <button id="startBtn" onclick="startStudy()">Başla 💖</button>
+  <audio id="bgMusic" src="Fred-First-Date.mp3"></audio>
+</div>
+
+<!-- Oda Ekranı -->
+<div id="studyRoom">
+  <div id="dailyStreak">3 Günlük Seri</div>
+  <div id="timerFrame">0:00</div>
+  <video src="study_person.mp4" autoplay loop muted></video>
+</div>
+
+<script>
+let selectedAvatar = null;
+let streak = 3;
+let timer = 0;
+let interval;
+
+function selectAvatar(img) {
+  document.querySelectorAll('.avatarSelect img').forEach(i=>i.classList.remove('selected'));
+  img.classList.add('selected');
+  selectedAvatar = img.src;
+}
+
+function startStudy() {
+  const name = document.getElementById('userName').value;
+  if(!selectedAvatar || !name) { alert("Lütfen avatar ve isminizi seçin!"); return; }
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('studyRoom').style.display='block';
+  document.getElementById('bgMusic').play();
+  startTimer();
+}
+
+function startTimer() {
+  interval = setInterval(()=>{
+    timer++;
+    document.getElementById('timerFrame').innerText = `${Math.floor(timer/60)}:${(timer%60).toString().padStart(2,'0')}`;
+    if(timer>=300){ // 5 dk örnek
+      clearInterval(interval);
+      alert("Sürenizi doldurdunuz, tebrikler! Artık mola zamanı 💖");
+      // Baloncuk sesi çal
+      const pop = new Audio('bubble_pop.mp3'); 
+      pop.play();
+    }
+  },1000);
+}
+
+// Basit yıldız animasyonu
+for(let i=0;i<50;i++){
+  let star = document.createElement('div');
+  star.classList.add('star');
+  star.style.top = Math.random()*100+'%';
+  star.style.left = Math.random()*100+'%';
+  star.style.width = star.style.height = Math.random()*4+2+'px';
+  document.body.appendChild(star);
+}
+</script>
+
+</body>
+</html>
